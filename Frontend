@@ -1,0 +1,154 @@
+index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predictive Memory Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Predictive Memory Management System</h1>
+
+<div class="container">
+
+    <h2>Add Process</h2>
+    <input type="text" id="pid" placeholder="Process ID">
+    <input type="number" id="memory" placeholder="Memory Required">
+    <button onclick="addProcess()">Add</button>
+
+    <h2>Prediction</h2>
+    <button onclick="getPrediction()">Predict Memory</button>
+    <p id="prediction"></p>
+
+    <h2>Allocate Memory</h2>
+    <button onclick="allocate()">Allocate</button>
+    <p id="allocation"></p>
+
+    <h2>History</h2>
+    <button onclick="loadHistory()">Load History</button>
+    <table id="table">
+        <tr>
+            <th>ID</th>
+            <th>Process</th>
+            <th>Memory</th>
+            <th>Time</th>
+        </tr>
+    </table>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+
+style.css
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    width: 60%;
+    box-shadow: 0px 0px 10px gray;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+}
+
+button {
+    padding: 10px;
+    background: blue;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: darkblue;
+}
+
+table {
+    margin: auto;
+    border-collapse: collapse;
+}
+
+td, th {
+    border: 1px solid black;
+    padding: 10px;
+}
+
+script.js
+const API = "http://127.0.0.1:5000";
+
+function addProcess() {
+    const pid = document.getElementById("pid").value;
+    const memory = document.getElementById("memory").value;
+
+    fetch(API + "/add_process", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            process_id: pid,
+            memory: parseInt(memory)
+        })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message));
+}
+
+function getPrediction() {
+    fetch(API + "/predict")
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("prediction").innerText =
+            "Predicted Memory: " + data.predicted_memory;
+    });
+}
+
+function allocate() {
+    const memory = document.getElementById("memory").value;
+
+    fetch(API + "/allocate", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            memory: parseInt(memory)
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("allocation").innerText =
+            JSON.stringify(data);
+    });
+}
+
+function loadHistory() {
+    fetch(API + "/history")
+    .then(res => res.json())
+    .then(data => {
+        let table = document.getElementById("table");
+
+        data.forEach(row => {
+            let tr = document.createElement("tr");
+
+            row.forEach(col => {
+                let td = document.createElement("td");
+                td.innerText = col;
+                tr.appendChild(td);
+            });
+
+            table.appendChild(tr);
+        });
+    });
+}
